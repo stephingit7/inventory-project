@@ -10,7 +10,8 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    // unique = true prevents duplicate product names
+    @Column(nullable = false, unique = true)
     private String name;
 
     @Column(nullable = false)
@@ -19,7 +20,7 @@ public class Product {
     @Column(nullable = false)
     private int leadTime;
 
-    // ─── Constructors ────────────────────────────────────────────
+    // ─── Constructors ─────────────────────────────────────────────
 
     public Product() {}
 
@@ -29,7 +30,7 @@ public class Product {
         this.leadTime = leadTime;
     }
 
-    // ─── Getters & Setters ───────────────────────────────────────
+    // ─── Getters & Setters ────────────────────────────────────────
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }

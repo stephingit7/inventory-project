@@ -18,16 +18,39 @@ public class SalesController {
         this.salesService = salesService;
     }
 
-    // ─── POST /api/sales ─────────────────────────────────────────
-    @PostMapping
-    public ResponseEntity<SalesData> addSalesData(@RequestBody SalesData salesData) {
-        SalesData saved = salesService.addSalesData(salesData);
+    // ─── POST /api/sales/id/{productId} ───────────────────────────
+    @PostMapping("/id/{productId}")
+    public ResponseEntity<SalesData> addSalesByProductId(
+            @PathVariable Long productId,
+            @RequestBody SalesData salesData) {
+
+        SalesData saved = salesService.addSalesDataById(productId, salesData);
         return new ResponseEntity<>(saved, HttpStatus.CREATED);   // 201
     }
 
-    // ─── GET /api/sales/product/{productId} ───────────────────────
-    @GetMapping("/product/{productId}")
-    public ResponseEntity<List<SalesData>> getSalesByProduct(@PathVariable Long productId) {
-        return ResponseEntity.ok(salesService.getSalesByProduct(productId));
+    // ─── POST /api/sales/name/{productName} ───────────────────────
+    @PostMapping("/name/{productName}")
+    public ResponseEntity<SalesData> addSalesByProductName(
+            @PathVariable String productName,
+            @RequestBody SalesData salesData) {
+
+        SalesData saved = salesService.addSalesDataByName(productName, salesData);
+        return new ResponseEntity<>(saved, HttpStatus.CREATED);   // 201
+    }
+
+    // ─── GET /api/sales/id/{productId} ────────────────────────────
+    @GetMapping("/id/{productId}")
+    public ResponseEntity<List<SalesData>> getSalesByProductId(
+            @PathVariable Long productId) {
+
+        return ResponseEntity.ok(salesService.getSalesByProductId(productId));
+    }
+
+    // ─── GET /api/sales/name/{productName} ────────────────────────
+    @GetMapping("/name/{productName}")
+    public ResponseEntity<List<SalesData>> getSalesByProductName(
+            @PathVariable String productName) {
+
+        return ResponseEntity.ok(salesService.getSalesByProductName(productName));
     }
 }
