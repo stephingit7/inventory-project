@@ -23,7 +23,7 @@ public class ProductService {
     }
 
     // ─── Get All Products ─────────────────────────────────────────
-    public List<Product> getAllProducts() {
+    public List<Product> getAllProducts() {	
         return productRepository.findAll();
     }
 

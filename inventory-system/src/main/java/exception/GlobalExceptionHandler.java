@@ -9,28 +9,56 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * GlobalExceptionHandler
+ *
+ * Centralises error handling across all controllers.
+ * Returns a consistent JSON error envelope instead of Spring's default
+ * whitelabel error page.
+ *
+ * Error envelope:
+ * {
+ *   "timestamp" : "2025-01-01T12:00:00",
+ *   "status"    : 404,
+ *   "error"     : "Not Found",
+ *   "message"   : "Product not found with id: 99"
+ * }
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // ─── Handle Product / Resource Not Found ─────────────────────
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleNotFound(ResourceNotFoundException ex) {
-        Map<String, Object> error = new LinkedHashMap<>();
-        error.put("timestamp", LocalDateTime.now().toString());
-        error.put("status", 404);
-        error.put("error", "Not Found");
-        error.put("message", ex.getMessage());
-        return new ResponseEntity<>(error, HttpStatus.NOT_FOUND);
+    @ExceptionHandler(ProductNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleProductNotFound(
+            ProductNotFoundException ex) {
+
+        return buildError(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
-    // ─── Handle All Other Exceptions ─────────────────────────────
+    @ExceptionHandler(ForecastUnavailableException.class)
+    public ResponseEntity<Map<String, Object>> handleForecastUnavailable(
+            ForecastUnavailableException ex) {
+
+        return buildError(HttpStatus.UNPROCESSABLE_ENTITY, ex.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> handleGeneral(Exception ex) {
-        Map<String, Object> error = new LinkedHashMap<>();
-        error.put("timestamp", LocalDateTime.now().toString());
-        error.put("status", 500);
-        error.put("error", "Internal Server Error");
-        error.put("message", ex.getMessage());
-        return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);
+    public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
+        return buildError(HttpStatus.INTERNAL_SERVER_ERROR,
+                "An unexpected error occurred: " + ex.getMessage());
+    }
+
+    // -------------------------------------------------------------------------
+    // Helper
+    // -------------------------------------------------------------------------
+    private ResponseEntity<Map<String, Object>> buildError(
+            HttpStatus status, String message) {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", LocalDateTime.now().toString());
+        body.put("status", status.value());
+        body.put("error", status.getReasonPhrase());
+        body.put("message", message);
+
+        return ResponseEntity.status(status).body(body);
     }
 }
